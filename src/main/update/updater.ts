@@ -28,7 +28,8 @@ export class Updater {
   sync(): void {
     clearInterval(this.timer)
     this.timer = undefined
-    if (!app.isPackaged || !this.browser.state.settings.autoUpdate) return
+    // A self-built copy (0.0.0-dev) must not update itself over its own changes.
+    if (!app.isPackaged || app.getVersion() === '0.0.0-dev' || !this.browser.state.settings.autoUpdate) return
     this.timer = setInterval(() => void this.check(false), CHECK_EVERY)
     void this.check(false)
   }
