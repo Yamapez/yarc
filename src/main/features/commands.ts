@@ -32,7 +32,6 @@ const isMac = process.platform === 'darwin'
 const CANVAS_FIND_OPS = { find: 'open', findNext: 'next', findPrev: 'previous' } as const
 
 const COMMAND_ACTIONS: Partial<Record<CommandId, Action>> = {
-  newTab: { type: 'overlay', mode: { kind: 'command', target: 'tab' } },
   splitAdd: { type: 'overlay', mode: { kind: 'command', target: 'split' } },
   find: { type: 'overlay', mode: { kind: 'find' } },
   history: { type: 'overlay', mode: { kind: 'library', tab: 'history' } },
@@ -182,6 +181,12 @@ export function runCommand(browser: Browser, cmd: CommandId | string): void {
     return
   }
   switch (cmd as CommandId) {
+    case 'newTab': {
+      // Like Chrome: the tab exists first (blank, in the sidebar); the bar then loads into it, and Esc leaves it be.
+      const item = browser.tabs.newTab('about:blank')
+      item.title = 'New Tab'
+      return browser.setOverlay({ kind: 'command', target: 'current', initial: '' })
+    }
     case 'editUrl':
       // The command bar replaces Peek; edit the Peek page's URL as a real tab.
       if (browser.cur.peek) browser.expandPeek()

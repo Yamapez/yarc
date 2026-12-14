@@ -1466,7 +1466,7 @@ export class Browser implements TabHost {
       item.url = url
       persist = true
     }
-    if (change.title && change.title !== item.title) {
+    if (change.title && change.title !== item.title && item.url !== 'about:blank') {
       item.title = change.title
       this.recordHistory(tab, (history) => history.setTitle(tab.wc.getURL(), change.title!))
     }

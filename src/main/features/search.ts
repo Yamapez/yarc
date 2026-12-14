@@ -17,6 +17,7 @@ export function search(browser: Browser, raw: string): SearchResult[] {
   const favorites = new Set(state.profiles.flatMap((profile) => profile.favorites))
   const tabs: Candidate[] = []
   for (const item of spaceItems(state, active)) {
+    if (item.url === 'about:blank') continue // a blank New Tab is a place to type into, not a result
     const title = tabTitle(item, live.get(item.id)?.wc.getTitle())
     const url = item.url
     const isFav = favorites.has(item)
