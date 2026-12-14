@@ -34,7 +34,13 @@ export function search(browser: Browser, raw: string): SearchResult[] {
   }
   if (!query) {
     const weight = (t: Candidate) => (t.source === 'tab' && t.loaded ? 1 : 0)
-    return [...getStarted(browser), ...[...tabs].sort((a, b) => weight(b) - weight(a)).slice(0, 8).map((t) => t.result)]
+    const open = [...tabs].sort((a, b) => weight(b) - weight(a)).map((t) => t.result)
+    // Recent history first; the rows are headed, so the bar doesn't cut them at its usual five.
+    return [
+      ...recentHistory(browser, new Set(open.map((tab) => tab.url))),
+      ...open.slice(0, 5).map((tab) => ({ ...tab, section: 'Open Tabs' })),
+      ...getStarted(browser)
+    ]
   }
 
   const url = toUrl(query)
@@ -80,6 +86,17 @@ export function search(browser: Browser, raw: string): SearchResult[] {
     })
   }
   return arrange(query, typed, candidates)
+}
+
+/** The pages visited last, newest first, once each; pages already open are listed with the tabs. */
+function recentHistory(browser: Browser, openUrls: Set<string | undefined>): SearchResult[] {
+  const rows = new Map<string, SearchResult>()
+  for (const visit of browser.profiles.get(browser.store.activeSpace.profileId).history.recent(200)) {
+    if (openUrls.has(visit.url) || rows.has(visit.url)) continue
+    rows.set(visit.url, { kind: 'history', id: `hist:${visit.url}`, title: visit.title || visit.url, subtitle: visit.url, url: visit.url, section: 'History' })
+    if (rows.size === 8) break
+  }
+  return [...rows.values()]
 }
 
 export async function suggest(browser: Browser, query: string): Promise<string[]> {
